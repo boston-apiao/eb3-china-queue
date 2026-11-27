@@ -74,6 +74,7 @@ th{font-size:13px;color:var(--ink2);font-weight:700}
 tr.me td{font-weight:800}
 .eta input[type=number]{max-width:130px;font-size:16px;padding:8px 10px;min-height:44px}
 .note{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
+.callout{background:var(--warnbg);color:var(--warn);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
 .chartwrap{margin-top:8px}
 .chart{position:relative;display:flex;align-items:flex-end;gap:2px;height:196px;border-bottom:1.5px solid var(--ink3);padding-top:44px}
 .chart button{flex:1 1 0;min-width:3px;border:0;padding:0;margin:0;background:var(--bar);border-radius:3px 3px 0 0;cursor:pointer;position:relative}
@@ -101,7 +102,7 @@ a{color:var(--ink);text-underline-offset:3px}
   <p class="kicker">中国大陆 · EB-3 · I-485</p>
   <h1>你在 485 的队伍里<br>排第几？</h1>
   <div class="rule"></div>
-  <p class="lede">输入你的 Priority Date，用 USCIS 官方每月公布的 I-485 积压数据，算出你前面还有多少份、排在第几百分位，以及和你同月 PD 的人清得多快。</p>
+  <p class="lede">输入你的 Priority Date，用 USCIS 官方每月公布的 I-485 积压数据，看 PD 比你早的还有多少份在排、你大概在队伍的什么位置，以及和你同月 PD 的人清得多快。</p>
 
   <form id="f" onsubmit="return false">
     <fieldset>
@@ -137,6 +138,7 @@ a{color:var(--ink);text-underline-offset:3px}
   <section>
     <h2>这些数怎么来的</h2>
     <ul class="plain">
+      <li><b>名额按 PD 排，审批大体按 PD、但不绝对。</b>排期（Final Action Date）按 PD 往前走，所以没 current 的人，“PD 比你早的有多少”决定名额什么时候轮到你。current 之后，PD 早的一般先批，但也看 Field Office、背景调查和面试，顺序会乱。</li>
       <li><b>数据源</b>：USCIS《Pending Applications for Employment-Based Preference Categories》月度表（<a href="https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data" rel="noopener">USCIS 数据页</a>），取 China 表里的 EB3（专业和技术工人，不含 Other Workers / EW），把 “Available” 和 “Awaiting Availability” 两段合并。</li>
       <li><b>只统计已经递了 485 的人</b>。PD 比你早但还没递 485 的、走领馆程序的，都不在里面。</li>
       <li>USCIS 把小于 10 的格子隐去（标 D）。这里每个 D 按 5 估，范围按 1–9 算。<span id="dnote"></span></li>
@@ -253,7 +255,8 @@ function render(){
   const dffTxt = `${BULLETIN.dff[0]} 年 ${BULLETIN.dff[1]} 月 ${BULLETIN.dff[2]} 日`;
   let h = '';
   if (r.state === 'current') h += `<span class="badge current">已经 current</span>
-    <p class="statusline">PD ${pdTxt} 早于 ${BULLETIN.label}的 Final Action Date（${fadTxt}）。名额已经轮到你，现在等的是 Field Office 审到你的案子。排在队尾不等于案子有问题。</p>`;
+    <p class="statusline">PD ${pdTxt} 早于 ${BULLETIN.label}的 Final Action Date（${fadTxt}）。名额已经轮到你，现在等的是 Field Office 审到你的案子。</p>
+    <p class="note callout"><b>current 之后不严格按 PD 先后批。</b>PD 早的一般递得早、批得也早，下面的数字可以当参考；但具体谁先批，还要看 Field Office 的进度、背景调查和要不要面试，PD 比你晚的人也可能先批。排在后面不等于案子有问题。</p>`;
   else if (r.state === 'canfile') h += `<span class="badge canfile">可以递 485，等排期</span>
     <p class="statusline">PD ${pdTxt} 晚于 Final Action Date（${fadTxt}），早于 Dates for Filing（${dffTxt}）。可以递 485、拿 EAD 和 AP，批准要等 Final Action Date 过你的日期。</p>`;
   else h += `<span class="badge wait">还不能递 485</span>
@@ -263,13 +266,13 @@ function render(){
     h += `<p class="note"><b>注意</b>：排期正好卡在这个月的 ${BULLETIN.fad[2]} 日。没填日的话我按 15 日算，填上你的日才准。</p>`;
   const least = (r.incomplete || r.state === 'wait') ? '至少 ' : '约 ';
   h += `<div class="tiles">
-    <div class="tile"><p class="lab">你前面还有</p>
+    <div class="tile"><p class="lab">PD 比你早、还在排的</p>
       <p class="big num">${least === '至少 ' ? '<small style="margin:0 4px 0 0">至少</small>' : ''}${fmt(r.ahead.est)}<small>份</small></p>
       <p class="sub num">范围 ${fmt(r.ahead.lo)}–${fmt(r.ahead.hi)}（隐去的小格子按 1–9 算）</p></div>
-    <div class="tile"><p class="lab">已递交的队伍里，排在你前面的占</p>
+    <div class="tile"><p class="lab">已递交的队伍里，PD 比你早的占</p>
       <p class="big num">${r.pct >= 99.5 ? '100' : r.pct.toFixed(0)}<small>%</small></p>
       <p class="sub num">队伍总长约 ${fmt(r.total.est)} 份</p></div>
-    <div class="tile wide"><p class="lab">你在队伍里的位置</p>
+    <div class="tile wide"><p class="lab">按 PD 排，你在队伍里的位置</p>
       <div class="meter" role="img" aria-label="前面占 ${r.pct.toFixed(0)}%"><i style="width:${Math.min(100,r.pct).toFixed(1)}%"></i></div>
       <div class="meterlab"><span>队头（PD 最早）</span><span>队尾</span></div></div>`;
 
