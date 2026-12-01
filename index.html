@@ -94,10 +94,18 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-si
 a{color:var(--ink);text-underline-offset:3px}
 [hidden]{display:none !important}
 @media (max-width:380px){.tile .big{font-size:34px} h1{font-size:26px}}
+.site{display:flex;justify-content:space-between;align-items:center;gap:4px 14px;flex-wrap:wrap;margin:-8px 0 22px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:14px}
+.site .brand{font-weight:800;text-decoration:none;padding:10px 0}
+.site nav{display:flex;gap:16px}
+.site nav a{color:var(--ink2);text-decoration:none;padding:10px 0;font-weight:600}
 </style>
 </head>
 <body>
 <main>
+  <header class="site">
+    <a class="brand" href="/">波士顿阿漂 · 绿卡数据工具</a>
+    <nav aria-label="站点"><a href="/">工具</a><a href="/method.html">数据和方法</a><a href="/about.html">关于</a></nav>
+  </header>
   <nav class="cats" aria-label="切换类别"><a href="../eb1-china-queue/">EB-1</a><a href="../eb2-china-queue/">EB-2</a><span aria-current="page">EB-3</span></nav>
   <p class="kicker">中国大陆 · EB-3 · I-485</p>
   <h1>你在 485 的队伍里<br>排第几？</h1>
@@ -152,6 +160,7 @@ a{color:var(--ink);text-underline-offset:3px}
 
   <footer>
     <p>波士顿阿漂 整理 · 每月 USCIS 出新表后更新。<br>这是公开数据的算术，不是法律意见，也不是对你个案的预测。个案问题请找移民律师。</p>
+    <p><a href="/">全部工具</a> · <a href="/method.html">数据和方法</a> · <a href="/privacy.html">免责声明和隐私</a></p>
   </footer>
 </main>
 
